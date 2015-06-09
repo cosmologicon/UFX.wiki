@@ -1,30 +1,34 @@
 # `UFX.scene`: scene management #
 
+A lightweight framework for managing a scene stack.
+
 ## Quick usage example ##
 
-    UFX.scene.init({ fps: 40 })
     UFX.scenes.play = {
         start: function () {
             // set up game here
+            this.playing = true
         },
         think: function (dt) {
             // Update game state here
-            if (gameover) UFX.scene.swap("gameover")
+            if (!this.playing) UFX.scene.swap("gameover")
         },
         draw: function () {
             // Render game to screen here
         },
     }
     UFX.scenes.gameover = ...
+    
+    UFX.scene.init({ fps: 40 })
     UFX.scene.push("play")
 
 ## Overview ##
 
-`UFX.scene` is a lightweight framework for managing scenes. Scenes in UFX are the different modes that your game can be in. There's no strict rule for how you divide up different scenes, but generally it makes sense to divide it based on how input is handled. For instance, arrow keys might control the character in ActionScene but move the cursor in MenuScene. (In some other game engines, scenes are called contexts, but of course "context" already means something in HTML5.)
+Scenes in UFX are the different modes that your game can be in. There's no strict rule for how you divide up different scenes, but generally it makes sense to divide it based on how input is handled. For instance, arrow keys might control the character in the gameplay scene, but move the cursor in the menu scene. (In some other game engines, scenes are called contexts, but of course "context" already means something in HTML5.)
 
 Scenes are kept in a scene stack. You can push a scene onto the stack, or pop the top scene off the stack. Each frame the topmost scene's corresponding methods will be called. Certain methods are also invoked whenever the stack is modified. A stack is a common way to manage scenes, but if your scene logic is really simple, you can just treat it as a stack of size 1, which is the current scene.
 
-There's no constructor for Scene objects. You just specify the methods you want on a normal object. If you don't want to create a global variable for every Scene object, make them members of the object `UFX.scenes`. If you do this, you can also refer to them with the corresponding string. For example, `"play"` refers to `UFX.scenes.play`.
+There's no constructor for Scene objects. You just create an object with the appropriate methods. If you don't want to create a global variable for every Scene object, make them members of the object `UFX.scenes`. If you do this, you can also refer to them with the corresponding string. For example, `"play"` refers to `UFX.scenes.play`.
 
 `UFX.scene` is also integrated with `UFX.playback` for recording gameplay. This is an advanced topic, covered in UFX Playbacks.
 
@@ -195,3 +199,5 @@ The object `UFX.scene` is an instance of `UFX.SceneStack`. If for some reason yo
 	var myscenestack = UFX.SceneStack()
 	myscenestack.init()
 	myscenestack.push("menu")
+
+All instances of `UFX.SceneStack`, however, share the object `UFX.scenes`.
