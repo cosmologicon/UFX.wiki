@@ -6,13 +6,9 @@ You can either call `UFX.ticker.init` directly, or call `UFX.scene.init` if you'
 
 # Simplest usage
 
-{{{
-UFX.ticker.init(think)
-}}}
+    UFX.ticker.init(think)
 
-{{{
-UFX.scene.init()
-}}}
+    UFX.scene.init()
 
 Use this if:
 
@@ -30,29 +26,21 @@ You will need:
 
 Either set the variable `UFX.ticker.fps`:
 
-{{{
-UFX.ticker.init(think)
-UFX.ticker.fps = 60
-}}}
+    UFX.ticker.init(think)
+    UFX.ticker.fps = 60
 
-{{{
-UFX.scene.init()
-UFX.ticker.fps = 60
-}}}
+    UFX.scene.init()
+    UFX.ticker.fps = 60
 
 or pass an options object as the third argument:
 
-{{{
-UFX.ticker.init(think, null, {
-    fps: 60,
-})
-}}}
+    UFX.ticker.init(think, null, {
+        fps: 60,
+    })
 
-{{{
-UFX.scene.init({
-    fps: 60,
-})
-}}}
+    UFX.scene.init({
+        fps: 60,
+    })
 
 Use this if:
 
@@ -68,17 +56,13 @@ The first argument passed to `think` is the game time elapsed since the last fra
 
 # Separate updating and rendering
 
-{{{
-UFX.ticker.init(think, draw, {
-    fps: 60,
-})
-}}}
+    UFX.ticker.init(think, draw, {
+        fps: 60,
+    })
 
-{{{
-UFX.scene.init({
-    fps: 60,
-})
-}}}
+    UFX.scene.init({
+        fps: 60,
+    })
 
 Use this if:
 
@@ -96,19 +80,15 @@ By itself, splitting updating and rendering into separate functions doesn't get 
 
 # Multiple updates per loop
 
-{{{
-UFX.ticker.init(think, draw, {
-    ups: 60,
-    maxupf: 3,
-})
-}}}
+    UFX.ticker.init(think, draw, {
+        ups: 60,
+        maxupf: 3,
+    })
 
-{{{
-UFX.scene.init({
-    ups: 60,
-    maxupf: 3,
-})
-}}}
+    UFX.scene.init({
+        ups: 60,
+        maxupf: 3,
+    })
 
 Use this if:
 
@@ -121,37 +101,31 @@ You will need:
   * the maximum number of updates per frame (`maxupf`)
   * a game loop that works even if frames are dropped
 
-Now we have a distinction between _updates_ (calls to `think`) and _frames_ (calls to `draw`). With this usage, `UFX.ticker` will alternate between updates and frames (calling `think` then `draw` etc.), but if the game can't keep up with this, some frames will be skipped. As long as it's able to make 60 updates per second, and no more than 3 updates per frame, the game will run at full speed.
+Now we have a distinction between _updates_ (calls to `think`) and _frames_ (calls to `draw`). With this usage, `UFX.ticker` will alternate between updates and frames (calling `think` then `draw` etc.), but if the game can't keep up with this, some frames will be skipped. As long as it's able to make 60 updates per second, and no more than 3 updates per frame, the game will run at full speed, although the visible framerate will suffer.
 
 You need to make sure that `draw` does not change your game state in any significant way, that is, the game will play the same even if some calls to `draw` are skipped.
 
 `think` will be passed three arguments. As before, the first is the amount of game time elapsed since the last update, equal to `1/ups`. The second argument to `think` is the update number during this frame, starting at 0. The third argument is the number of updates this frame. For example, if there's one frame with three updates, followed by a second frame with two updates, the calls will be equivalent to this:
 
-{{{
-think(1/60, 0, 3)
-think(1/60, 1, 3)
-think(1/60, 2, 3)
-draw(1)
-think(1/60, 0, 2)
-think(1/60, 1, 2)
-draw(1)
-}}}
+    think(1/60, 0, 3)
+    think(1/60, 1, 3)
+    think(1/60, 2, 3)
+    draw(1)
+    think(1/60, 0, 2)
+    think(1/60, 1, 2)
+    draw(1)
 
 # Frame interpolation
 
-{{{
-UFX.ticker.init(think, draw, {
-    ups: 20,
-    minupf: 0,
-})
-}}}
+    UFX.ticker.init(think, draw, {
+        ups: 20,
+        minupf: 0,
+    })
 
-{{{
-UFX.scene.init({
-    ups: 20,
-    minupf: 0,
-})
-}}}
+    UFX.scene.init({
+        ups: 20,
+        minupf: 0,
+    })
 
 Use this if:
 
@@ -166,29 +140,23 @@ If you set `minupf` (minimum updates per frame) to 0, that gives `UFX.ticker` th
 
 In order for this to be worthwhile, you need to be able to render a frame "in between" updates, meaning you have to show the game as its state would be in between one update and the next. A single argument, the interpolation factor, will be passed to `draw`. It will be in the range (0,1], where a value of 0 represents the previous update, and a value of 1 represents the current update. The calls might look something like this:
 
-{{{
-think(1/20, 0, 1)
-draw(0.3)
-draw(0.6)
-draw(0.9)
-think(1/20, 0, 1)
-}}}
+    think(1/20, 0, 1)
+    draw(0.3)
+    draw(0.6)
+    draw(0.9)
+    think(1/20, 0, 1)
 
 # Variable timestep
 
-{{{
-UFX.ticker.init(think, draw, {
-    minups: 10,
-    maxups: 250,
-})
-}}}
+    UFX.ticker.init(think, draw, {
+        minups: 10,
+        maxups: 250,
+    })
 
-{{{
-UFX.scene({
-    minups: 10,
-    maxups: 250,
-})
-}}}
+    UFX.scene({
+        minups: 10,
+        maxups: 250,
+    })
 
 Use this if:
 
