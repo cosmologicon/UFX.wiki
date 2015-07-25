@@ -50,5 +50,6 @@ Suppose an entity `entity` has two components `comp1` and `comp2`, which both de
 
 Notes:
 
+* In all cases, `this` within the component method refers to `entity`. In the list above, `comp1.f(x)` is just a shorthand, and it should really read `comp1.f.call(entity, x)`.
 * Modes of `"some"` and `"every"` can be used to short circuit component method calls. For any other mode, all of the component methods will eventually be called.
 * `"putarray"` ignores any arguments after the first. Every other mode will pass all arguments through to the component methods.
