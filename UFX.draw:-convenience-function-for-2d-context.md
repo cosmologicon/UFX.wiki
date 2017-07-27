@@ -6,7 +6,7 @@
 
 ## Overview
 
-`UFX.draw` provides an alternate syntax for invoking the drawing methods of a canvas's 2d context. UFX does provide any wrapping or abstractions here, only an alternate syntax: the arguments passed to `UFX.draw` are converted directly into context methods.
+`UFX.draw` provides an alternate syntax for invoking the drawing methods of CanvasRenderingContext2D associated with a canvas element. UFX does provide any wrapping or abstractions here, only an alternate syntax: the arguments passed to `UFX.draw` are converted directly into context methods.
 
 The quick usage example above is equivalent to the following series of calls:
 
@@ -61,6 +61,15 @@ The syntax for the string argument is loosely based on the specification for SVG
 
 Each token is followed by a certain number of arguments. Arguments are never optional, and each token must be followed by the exact number of arguments it expects.
 
+Since `UFX.draw` calls are translated directly into context methods, you can mix them together freely:
+
+    UFX.draw(context, "ss black fs rgb(0,0,200) (")
+    context.moveTo(0, 100)
+    UFX.draw(context, "l 100 -50 l -100 -50")
+    context.closePath()
+    context.fill()
+    UFX.draw("s")
+
 ## `UFX.draw` token list
 
 Most common tokens have two forms: the full method name, or a 1- or 2-letter short form. All tokens are case-insensitive.
@@ -90,12 +99,104 @@ Most common tokens have two forms: the full method name, or a 1- or 2-letter sho
 | `lw` or `linewidth` | 1 | `lineWidth = w` |
 | `lc` or `linecap` | 1 | `lineCap = s` |
 | `al` or `alpha` or `globalalpha` | 1 | `globalAlpha = a` |
-| `textalign` | 1 | `textAlign = s` |
-| `textbaseline` | 1 | `textBaseline = s` |
-| `tab` | 2 | `textAlign = a`<br>`textBaseline = b` |
 | `shb` or `shadowblur` | 1 | `shadowBlur = s` |
 | `shc` or `shadowcolor` | 1 | `shadowColor = s` |
 | `shx` or `shadowx` or `shadowoffsetx` | 1 | `shadowOffsetX = x` |
 | `shy` or `shadowy` or `shadowoffsety` | 1 | `shadowOffsetY = y` |
 | `shxy` or `shadowxy` or `shadowoffsetxy` | 2 | `shadowOffsetX = x`<br>`shadowOffsetY = y` |
 | `sh` or `shadow` | 4 | `shadowColor = c`<br>`shadowOffsetX = x`<br>`shadowOffsetY = y`<br>`shadowBlur = b` |
+
+### Action tokens
+
+| token | args | equivalent method call |
+|:----------|:---------|:---------------------------|
+| `f` or `fill` | 0 | `fill()` |
+| `s` or `stroke` | 0 | `stroke()` |
+| `fr` or `fillrect` | 4 | `fillRect(x, y, w, h)` |
+| `sr` or `strokerect` | 4 | `strokeRect(x, y, w, h)` |
+| `cr` or `clearrect` | 4 | `clearRect(x, y, w, h)` |
+| `clip` | 0 | `clip()` |
+| `f0` or `fillall` | 0 | `fillRect(0, 0, canvas.width, canvas.height)` |
+| `c0` or `clearall` | 0 | `clearRect(0, 0, canvas.width, canvas.height)` |
+| `drawimage` | 3 | `drawImage(img, x, y)` |
+| `drawimage0` | 1 | `drawImage(img, 0, 0)` |
+
+The `img` argument to `drawimage` or `drawimage0` is a CanvasImageSource object.
+
+The `fillall` and `clearall` tokens are meant to be shorthand for filling and clearing the entire canvas, but note that this won't necessarily cover the entire canvas if there's currently a transformation in place.
+
+### Text rendering tokens
+
+| token | args | equivalent method call |
+|:----------|:---------|:---------------------------|
+| `font` | 1 | `font = f` |
+| `textalign` | 1 | `textAlign = s` |
+| `textbaseline` | 1 | `textBaseline = s` |
+| `tab` | 2 | `textAlign = a`<br>`textBaseline = b` |
+| `ft` or `filltext` | 3 | `fillText(text, x, y)` |
+| `ft0` or `filltext0` | 1 | `fillText(text, 0, 0)` |
+| `st` or `stroketext` | 3 | `strokeText(text, x, y)` |
+| `st0` or `stroketext0` | 1 | `strokeText(text, 0, 0)` |
+| `fst` or `fillstroketext` | 3 | `fillText(text, x, y)`<br>`strokeText(text, x, y)` |
+| `fst0` or `fillstroketext0` | 1 | `fillText(text, 0, 0)`<br>`strokeText(text, 0, 0)` |
+| `sft` or `strokefilltext` | 3 | `strokeText(text, x, y)`<br>`fillText(text, x, y)` |
+| `sft0` or `strokefilltext0` | 1 | `strokeText(text, 0, 0)`<br>`fillText(text, 0, 0)` |
+
+Note that you **cannot** put spaces in token arguments. Not even if you put them in quotes. So for instance, the following will fail:
+
+    UFX.draw(context, "font 'Contrail One'")
+
+Because fonts and text often need to have spaces, for these arguments, tildes (`~`) will be replaced with spaces before applying:
+
+    UFX.draw(context, "font 20px~'Contrail~One' ft Hello~world! 200 100")
+
+    // equivalent to:
+    context.font = "20px 'Contrail One'"
+    context.fillText("Hello world!", 200, 100)
+
+### Transformation tokens
+
+| token | args | equivalent method call |
+|:----------|:---------|:---------------------------|
+| `[` or `save` | 0 | `save()` |
+| `]` or `restore` | 0 | `restore()` |
+| `t` or `translate` | 2 | `translate(dx, dy)` |
+| `r` or `rotate` | 1 | `rotate(A)` |
+| `z` or `scale` | 2 | `scale(sx, sy)` |
+| `zx` or `xscale` | 1 | `scale(sx, 1)` |
+| `zy` or `yscale` | 1 | `scale(1, sy)` |
+| `hflip` | 0 | `scale(-1, 1)` |
+| `vflip` | 0 | `scale(1, -1)` |
+| `x` or `transform` | 6 | `transform(m11, m12, m21, m22, dx, dy)` |
+| `xshear` | 1 | `transform(1, 0, m21, 1, 0, 0)` |
+| `yshear` | 1 | `transform(1, m12, 0, 1, 0, 0)` |
+
+## function `UFX.draw.lingrad`: create a linear gradient
+
+This is a shorthand for calling `context.createLinearGradient`, followed by any number of calls to `gradient.addColorStop`. It takes at least 4 arguments.
+
+    var grad = UFX.draw.lingrad(context, 0, 0, 300, 150, 0, "red", 0.5, "blue", 1, "rgba(0,0,255,0.5)")
+
+is equivalent to:
+
+    var grad = context.createLinearGradient(0, 0, 300, 150)
+    grad.addColorStop(0, "red")
+    grad.addColorStop(0.5, "blue")
+    grad.addColorStop(1, "rgba(0,0,255,0.5)")
+
+The context on which `createLinearGradient` is called can be specified in any of the 3 ways that it can be specified for `UFX.draw`. However, this function does not support array arguments or space-separated-string arguments like `UFX.draw` does.
+
+## function `UFX.draw.radgrad`: create a radial gradient
+
+This is a shorthand for calling `context.createRadialGradient`, followed by any number of calls to `gradient.addColorStop`. It takes at least 6 arguments.
+
+    var grad = UFX.draw.radgrad(context, 0, 0, 0, 300, 0, 500, "red", 0.5, "blue", 1, "rgba(0,0,255,0.5)")
+
+is equivalent to:
+
+    var grad = context.createRadialGradient(0, 0, 0, 300, 0, 500)
+    grad.addColorStop(0, "red")
+    grad.addColorStop(0.5, "blue")
+    grad.addColorStop(1, "rgba(0,0,255,0.5)")
+
+The context on which `createRadialGradient` is called can be specified in any of the 3 ways that it can be specified for `UFX.draw`. However, this function does not support array arguments or space-separated-string arguments like `UFX.draw` does.
