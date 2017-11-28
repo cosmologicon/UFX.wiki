@@ -44,6 +44,23 @@ This method requires the `UFX.ticker` module. It registers the appropriate metho
 
 Returns `null` if the stack is currently empty.
 
+## Stack methods examples
+
+Examples to illustrate the method calls and stack changes when methods of `UFX.stack` are called. For each of these examples, imagine you start with three elements on the scene stack: `[A, B, C]`. Then `UFX.scene.top()` would return `C`, and `UFX.scene.top(1)` would return `B`.
+
+`UFX.scene.push(D, x, y)` would call `C.suspend()`, add `D` to the stack, and call `D.start(x, y)`. This is the first row of the table.
+
+Stack start state: `[A, B, C]`
+
+| `UFX.scene` method | scene object methods | stack end state |
+|:------------------:|:--------------------:|:---------------:|
+| `push(D, x, y)` | `C.suspend()`<br>`D.start(x, y)` | `[A, B, C, D]` |
+| `pop()` | `C.stop()`<br>`B.resume()` | `[A, B]` |
+| `swap(D, x, y)` | `C.stop()`<br>`D.start(x, y)` | `[A, B, D]` |
+| `flip()` | `C.suspend()`<br>`B.resume()` | `[A, C, B]` |
+| `sink(2)` | `C.suspend()`<br>`B.resume()` | `[C, A, B]` |
+| `raise(2)` | `C.suspend()`<br>`A.resume()` | `[B, C, A]` |
+
 ## functions `UFX.scene.push` and `UFX.scene.ipush`: add a scene to the stack ##
 
 Push a scene onto the scene stack. The current scene on top of the stack (if it exists) has its `suspend` method called, if it exists. Then the new scene is pushed onto the stack and its `start` method is called, if it exists.
@@ -97,13 +114,43 @@ Calls to `UFX.scene.swap` are not applied immediately. They will be applied at t
 
 	UFX.scene.iswap(NextScene)
 
+## functions `UFX.scene.flip` and `UFX.scene.iflip`: swap the top two scenes ##
+
+Swap the positions of the scene on top of the stack, and the scene immediately below it. The current scene's `suspend` method is called, if it exists. The new scene's `resume` method is then called, if it exists.
+
+	UFX.scene.flip()
+
+Calls to `UFX.scene.flip` are not applied immediately. They will be applied at the next call to `UFX.scene.think`. This is usually what you want. But if you want the swap to take effect immediately, use `UFX.scene.iflip`.
+
+	UFX.scene.iflip()
+
+## functions `UFX.scene.sink` and `UFX.scene.isink`: lower the top scene into the stack ##
+
+Move the top scene down into the stack by a specified number of positions. The current scene's `suspend` method is called, if it exists. The new top scene's `resume` method is then called, if it exists.
+
+	UFX.scene.sink(2)
+
+There must currently be at least n + 1 elements of the scene stack, where n is the argument. Calls to `UFX.scene.sink` are not applied immediately. They will be applied at the next call to `UFX.scene.think`. This is usually what you want. But if you want the sink operation to take effect immediately, use `UFX.scene.isink`.
+
+	UFX.scene.isink(2)
+
+## functions `UFX.scene.raise` and `UFX.scene.iraise`: raise a scene to the top of the stack ##
+
+Move a scene upwards in the stack by a specified number of places, so that it is now the top scene of the stack. The current scene's `suspend` method is called, if it exists. The new top scene's `resume` method is then called, if it exists.
+
+	UFX.scene.raise(2)
+
+There must currently be at least n + 1 elements of the scene stack, where n is the argument. Calls to `UFX.scene.flip` are not applied immediately. They will be applied at the next call to `UFX.scene.think`. This is usually what you want. But if you want the swap to take effect immediately, use `UFX.scene.iraise`.
+
+	UFX.scene.iraise(2)
+
 ## function `UFX.scene.think`: update the current scene ##
 
 The `think` method of the current scene will be called, if it exists. Any arguments passed to `UFX.scene.think` will be passed on to the scene's `think` method. If there are any queued stack updates, they will be resolved when this function is called, before calling `think` on the current scene.
 
 	UFX.scene.think(dt)
 
-If you used `UFX.scene.init` then you do not have to call this function manually. It will automatically be called once per frame with a single argument `dt`, the time in seconds since the last update.
+If you used `UFX.scene.init` then you do not have to call this function manually. It will automatically be called once per update with the argument `dt`, the time in seconds since the last update. (For additional arguments, see `UFX.ticker`.)
 
 ## function `UFX.scene.draw`: render the current scene ##
 
@@ -111,7 +158,7 @@ The `draw` method of the current scene will be called, if it exists. Any argumen
 
 	UFX.scene.draw()
 
-If you used `UFX.scene.init` then you do not have to call this function manually. It will automatically be called once per frame with no arguments.
+If you used `UFX.scene.init` then you do not have to call this function manually. It will automatically be called once per frame. (For arguments, see `UFX.ticker`.)
 
 ## Scene objects ##
 
@@ -145,7 +192,7 @@ Generally you won't manually call any of the methods that are used by `UFX.scene
 
 The methods that are used by `UFX.scene` are: `startargs`, `start`, `thinkargs`, `think`, `draw`, `suspend`, `resume`, and `stop`. None of these are required. Any missing methods are simply skipped. With the exception of `startargs` and `thinkargs`, these methods should not return anything.
 
-You can optionally define a scene as an element of `UFX.scenes`. This lets you refer to it by key name when pushing it onto the scene stack.
+You can optionally define a scene as an element of the object `UFX.scenes`. This lets you refer to it by key name when pushing it onto the scene stack.
 
 	UFX.scenes.action = {
 		start: function () {
@@ -162,27 +209,27 @@ You can optionally define a scene as an element of `UFX.scenes`. This lets you r
 
 ### function `Scene.start`: begin scene ###
 
-Called when this scene is first pushed onto the stack. This method can take any number of arguments, which are passed in via the call to `UFX.scene.push` or `UFX.scene.swap`.
+Called once when this scene is first added to the stack. This method can take any number of arguments, which are passed in via the call to `UFX.scene.push` or `UFX.scene.swap`.
 
 ### function `Scene.think`: update ###
 
-Called for the scene on top of the stack whenever `UFX.scene.think` is called. This method can take any number of arguments, which are passed in via the call to `UFX.scene.think`. If you used `UFX.scene.init`, then this will be called once per frame with a single argument `dt`.
+Called for the scene on top of the stack whenever `UFX.scene.think` is called. This method can take any number of arguments, which are passed in via the call to `UFX.scene.think`. If you used `UFX.scene.init`, then this will be called once per update loop with three arguments (`dt`, `jframe`, `nframe`: see `UFX.ticker` for more details).
 
 ### function `Scene.draw`: render ###
 
-Called for the scene on top of the stack whenever `UFX.scene.draw` is called. This method can take any number of arguments, which are passed in via the call to `UFX.scene.draw`. If you used `UFX.scene.init`, then this will be called once per frame with no arguments.
+Called for the scene on top of the stack whenever `UFX.scene.draw` is called. This method can take any number of arguments, which are passed in via the call to `UFX.scene.draw`. If you used `UFX.scene.init`, then this will be called once per frame with one argument (see `UFX.ticker` for more details).
 
 ### function `Scene.suspend`: suspend scene ###
 
-Called when another scene is pushed on top of this one. Takes no arguments.
+Called when this scene remains on the stack, but is no longer the top element, e.g. when another scene is pushed onto the stack. Takes no arguments.
 
 ### function `Scene.resume`: resume scene ###
 
-Called when another scene is popped off of this one, and this one is once again the top scene on the stack. Takes no arguments.
+Called when this scene remain in the stack, and once again becomes the top element, e.g. when the scene on top of this one is popped off the stack. Takes no arguments.
 
 ### function `Scene.stop`: stop scene ###
 
-Called when this scene is popped off the stack. Takes no arguments.
+Called when this scene is removed from the stack. Takes no arguments.
 
 ### function `Scene.startargs`: provide arguments for `Scene.start` ###
 
@@ -200,4 +247,4 @@ The object `UFX.scene` is an instance of `UFX.SceneStack`. If for some reason yo
 	myscenestack.init()
 	myscenestack.push("menu")
 
-All instances of `UFX.SceneStack`, however, share the object `UFX.scenes`.
+All instances of `UFX.SceneStack` share the object `UFX.scenes`.
