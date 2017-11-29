@@ -58,8 +58,8 @@ Stack start state: `[A, B, C]`
 | `pop()` | `C.stop()`<br>`B.resume()` | `[A, B]` |
 | `swap(D, x, y)` | `C.stop()`<br>`D.start(x, y)` | `[A, B, D]` |
 | `flip()` | `C.suspend()`<br>`B.resume()` | `[A, C, B]` |
-| `sink(2)` | `C.suspend()`<br>`B.resume()` | `[C, A, B]` |
-| `raise(2)` | `C.suspend()`<br>`A.resume()` | `[B, C, A]` |
+| `flip(2)` | `C.suspend()`<br>`A.resume()` | `[C, B, A]` |
+| `flip(1,2)` |  | `[B, A, C]` |
 
 ## functions `UFX.scene.push` and `UFX.scene.ipush`: add a scene to the stack ##
 
@@ -114,35 +114,37 @@ Calls to `UFX.scene.swap` are not applied immediately. They will be applied at t
 
 	UFX.scene.iswap(NextScene)
 
-## functions `UFX.scene.flip` and `UFX.scene.iflip`: swap the top two scenes ##
+## functions `UFX.scene.flip` and `UFX.scene.iflip`: swap two scenes on the stack ##
 
-Swap the positions of the scene on top of the stack, and the scene immediately below it. The current scene's `suspend` method is called, if it exists. The new scene's `resume` method is then called, if it exists.
+Swap the position of two scenes within the stack. If this moves the current scene down from the top of the stack, its `suspend` method is called, if it exists, and the new top scene's `resume` method is called, if it exists.
+
+	UFX.scene.flip(1, 0)
+
+`UFX.scene.flip` takes up to two arguments, which are the indices of the scenes to swap, starting with 0 at the top. Both arguments are optional. The first defaults to `1` and the second defaults to `0`, so `UFX.scene.flip()` with no arguments swaps the top two scenes. You may also specify scenes by giving the scene object itself, or the key on `UFX.scenes`. An exception will be thrown if the arguments specify scenes that are not on the stack, or indices beyond the size of the stack.
+
+For example, suppose the current scene stack is `[A, B, C]` (`C` is on top). Also supposed that `B === UFX.scenes.sceneB`. Then all of the following are equivalent:
 
 	UFX.scene.flip()
+	UFX.scene.flip(1)
+	UFX.scene.flip(B)
+	UFX.scene.flip("sceneB")
+	UFX.scene.flip(1, 0)
+	UFX.scene.flip(0, "sceneB")
+	UFX.scene.flip(C, B)
 
 Calls to `UFX.scene.flip` are not applied immediately. They will be applied at the next call to `UFX.scene.think`. This is usually what you want. But if you want the swap to take effect immediately, use `UFX.scene.iflip`.
 
-	UFX.scene.iflip()
+	UFX.scene.iflip(1, 0)
 
-## functions `UFX.scene.sink` and `UFX.scene.isink`: lower the top scene into the stack ##
+## function `UFX.scene.indexOf`: index of a scene object on the stack ##
 
-Move the top scene down into the stack by a specified number of positions. The current scene's `suspend` method is called, if it exists. The new top scene's `resume` method is then called, if it exists.
+Returns the index of the given scene on the stack, or -1 if the given scene is not on the stack.
 
-	UFX.scene.sink(2)
+	UFX.scene.indexOf(NextScene)
 
-There must currently be at least n + 1 elements of the scene stack, where n is the argument. Calls to `UFX.scene.sink` are not applied immediately. They will be applied at the next call to `UFX.scene.think`. This is usually what you want. But if you want the sink operation to take effect immediately, use `UFX.scene.isink`.
+The scene at the top of the stack is at index 0, the next underneath that is index 1, etc. You may also pass a string, which refers to a key on the object `UFX.scenes`.
 
-	UFX.scene.isink(2)
-
-## functions `UFX.scene.raise` and `UFX.scene.iraise`: raise a scene to the top of the stack ##
-
-Move a scene upwards in the stack by a specified number of places, so that it is now the top scene of the stack. The current scene's `suspend` method is called, if it exists. The new top scene's `resume` method is then called, if it exists.
-
-	UFX.scene.raise(2)
-
-There must currently be at least n + 1 elements of the scene stack, where n is the argument. Calls to `UFX.scene.flip` are not applied immediately. They will be applied at the next call to `UFX.scene.think`. This is usually what you want. But if you want the swap to take effect immediately, use `UFX.scene.iraise`.
-
-	UFX.scene.iraise(2)
+If the specified scene appears more than once in the stack, its first index will be returned.
 
 ## function `UFX.scene.think`: update the current scene ##
 
