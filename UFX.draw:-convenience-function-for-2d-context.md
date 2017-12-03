@@ -171,6 +171,49 @@ Because fonts and text often need to have spaces, for these arguments, tildes (`
 | `xshear` | 1 | `transform(1, 0, m21, 1, 0, 0)` |
 | `yshear` | 1 | `transform(1, m12, 0, 1, 0, 0)` |
 
+## function `UFX.draw.text`: draw text
+
+This is a convenience function to execute some drawing commands related to text. It also handles
+word wrap.
+
+	UFX.draw.text(context, "Hello world", [100, 100], 32, "sans-serif", { bold: true })
+
+The first argument, the drawing context, can be automatically specified the same way it is with
+`UFX.draw`. The next four arguments are required: the text to draw, the position, the font size in
+pixels, and the font name. You may optionally give another argument to specify additional options.
+
+The recognized keys for the optional argument are:
+
+* `width`: maximum width for word wrap, in pixels. If not specified, then no width is imposed. In
+  any event, the text is always wrapped at `"\n"` characters.
+* `lineheight`: factor by which to space lines vertically, in units of the font size. Defaults to
+  `1`.
+* `fill`: fill style. Set to `null` for no fill. If not specified, uses whatever the context `fill`
+  property is currently set to.
+* `stroke`: stroke style. If not specified, but `owidth` is specified, uses whatever the context
+  `stroke` property is currently set to.
+* `owidth`: outline width, in units of outline units. 1 outline unit is 1/12 the font size, chosen
+  so that `owidth = 1` is a good default. Defaults to `1` if `stroke` is specified.
+* `shadow`: a length-4 Array to specify the shadow parameters, e.g. `["black", 1, 2, 1]`. The
+  elements are, in order, shadow color, shadow x-offset, shadow y-offset, and shadow blur. The units
+  are shadow units. 1 shadow unit is 1/18 the font size, chosen so that 1 is roughly a good value.
+  If not specified, no shadow will be drawn.
+* `shade`: if set, a horizontal gradient will be applied over the text, with lighter color at top
+  and darker at bottom. 1 is a good default value. Negative values can be used to put the lighter
+  color at bottom.
+* `bold`: a string for the font weight, e.g. `"bolder"` or `"200"`. If set to `true`, then this is
+  equivalent to `"bold"`.
+* `italic`: a string for the font style, e.g. `"italic"`. If set to `true`, then this is equivalent
+  to `"italic"`.
+* `align`: a string for the text align, e.g. `"center"`. If not specified, then uses whatever the
+  context `textAlign` property is currently set to.
+* `baseline`: a string for the text baseline, e.g. `"middle"`. If not specified, then uses whatever
+  the context `textBaseline` property is currently set to.
+* `tab`: shorthand for `align` and `baseline`, e.g. `"center middle"`.
+* `angle`: clockwise rotation angle in radians. Defaults to `0`.
+
+Not supported (but could be): `font-variant`, `line-join`, `line-cap`, `miter-limit`, `globalAlpha`.
+
 ## function `UFX.draw.lingrad`: create a linear gradient
 
 This is a shorthand for calling `context.createLinearGradient`, followed by any number of calls to `gradient.addColorStop`. It takes at least 4 arguments.
