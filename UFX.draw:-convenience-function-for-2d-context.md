@@ -6,7 +6,7 @@
 
 ## Overview
 
-`UFX.draw` provides an alternate syntax for invoking the drawing methods of CanvasRenderingContext2D associated with a canvas element. UFX does provide any wrapping or abstractions here, only an alternate syntax: the arguments passed to `UFX.draw` are converted directly into context methods.
+`UFX.draw` provides an alternate syntax for invoking the drawing methods of CanvasRenderingContext2D associated with a canvas element. UFX does *not* provide any wrapping or abstractions here, only an alternate syntax: the arguments passed to `UFX.draw` are converted directly into context methods.
 
 The quick usage example above is equivalent to the following series of calls:
 
