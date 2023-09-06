@@ -25,6 +25,27 @@
     UFX.audio.setgain("main", 0.5)
     UFX.audio.setgain(UFX.audio.nodes.main, 0.5)
 
+For very simple uses, where you just want to play sounds at full volume with no audio processing, then you don't need a node structure, and you can just call `playbuffer` with no option. For a typical video game setup, though, you might want at least a gain node for each category of sounds with separate volume controls (sound effects, music, dialog), using the `output` option to build the node tree appropriately. If you don't specify `output` then the node is connected to the main sink, `UFX.audio.context.destination`.
+
+    UFX.audio.makegainnode("main", { gain: 1.0 })
+    UFX.audio.makegainnode("sfx", { gain: 1.0, output: "main" })
+    UFX.audio.makegainnode("music", { gain: 1.0, output: "main" })
+    UFX.audio.playbuffer("level1", { output: "music" })
+
+This creates the following node tree:
+
+```mermaid
+graph TD;
+    level1[AudioBufferSourceNode<br>UFX.audio.nodes.level1_buffer]-->music[GainNode<br>UFX.audio.nodes.music];
+    sfx[GainNode<br>UFX.audio.nodes.sfx]-->main[GainNode<br>UFX.audio.nodes.main];
+    music[GainNode<br>UFX.audio.nodes.music]-->main[GainNode<br>UFX.audio.nodes.main];
+    main[GainNode<br>UFX.audio.nodes.main]-->UFX.audio.context.destination;
+```
+
+Now, to adjust the music volume, call:
+
+    UFX.audio.setgain("music", 0.5)
+
 ## `UFX.audio.makegainnode`
 
 ## `UFX.audio.makebuffernode`
