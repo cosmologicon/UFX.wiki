@@ -10,15 +10,21 @@
 
 ## `UFX.maximize`
 
-Call `UFX.maximize` to have a single HTML element (typically a canvas) take up the entire window or screen. If no options are specified, the canvas will be resized to the maximum possible dimensions that fit in the window while maintaining the same aspect ratio as before the call to `UFX.maximize`, and the area outside the canvas will be black. Options are specified with an optional second argument:
+Call `UFX.maximize` to have a single HTML DOM element take up the entire window or screen. This can be any element with the `width` and `height` properties, but it's typically a canvas. If no options are specified, the canvas will be resized to the maximum possible dimensions that fit in the window while maintaining the same aspect ratio as before the call to `UFX.maximize`, and the area outside the canvas will be black. Options are specified with an optional second argument:
 
     UFX.maximize(canvas, { fullscreen: true, fillcolor: "gray" })
 
-You may call `UFX.maximize` on the same element again if you want to update the options.
-
-Whenever the window or screen is resized, `UFX.maximize` will resize the canvas accordingly. You can get the current canvas dimensions as normal via `canvas.width` and `canvas.height`.
+Thereafter, whenever the window or screen is resized, `UFX.maximize` will resize the canvas accordingly. You can get the current canvas dimensions as normal via `canvas.width` and `canvas.height`.
 
 ## `UFX.maximize` options
+
+Pass any options as the second argument to `UFX.maximize`. It's fine to call `UFX.maximize` on the same canvas multiple times, so if you want to update the options at any point, just call it on the same canvas again.
+
+    UFX.maximize(canvas, { fillcolor: "gray" })
+    ...
+    UFX.maximize(canvas, { fullscreen: true })
+
+The options persist if you don't specify them. In the above example, the `fillcolor` option would still be `"gray"` after the second call. See also `UFX.maximize.setoptions` and `UFX.maximize.resetoptions` below.
 
 ### `fullscreen` (default: `false`)
 
@@ -26,7 +32,7 @@ If `fullscreen` is `false`, the canvas will be resized to fill the window. If it
 
 Web browsers place restrictions on when an element may be fullscreened. Generally the user needs to have already interacted with the page before fullscreening works. I recommend not setting `fullscreen` to `true` when you first load the page. Have it as an option that the user has to click on.
 
-See `mustfullscreen` for how failures to fullscreen are handled.
+Even if it's allowed, the browser typically allows the user to leave fullscreen mode. So setting this does not guarantee that the canvas actually remains fullscreened. See `UFX.maximize.isfullscreen` to test whether the canvas is actually fullscreened. See `mustfullscreen` for how failures to fullscreen are handled.
 
 ### `stretch` (default: `true`)
 
@@ -46,6 +52,11 @@ A list of aspect ratios to consider. `UFX.maximize` will resize the canvas to on
 
 The special value `0` indicates the canvas's original aspect ratio. The default value of `aspects` is `[0]`, meaning that the only ratio considered is the canvas's original ratio.
 
+As a shorthand, if there's just one aspect ratio to consider, you can use the `aspect` option:
+
+    // Equivalent to { aspects: [1.4] }
+    UFX.maximize(canvas, { aspect: 1.4 })
+
 If you want to allow any aspect ratio, use the `free` option.
 
 ### `free` (default: `false`)
@@ -56,10 +67,17 @@ If `free` is `true`, then the canvas will be resized to fit the entire window (o
 
 ### `exact` (default: `false`)
 
-By default, the aspect ratio of the canvas after resizing does not have to be exactly equal to the specified ratio. Set `exact` to `true` to require the chosen dimensions to exactly match the given aspect ratio.
+By default, the aspect ratio of the canvas after resizing does not have to be exactly equal to the specified ratio: the dimensions can be rounded to the nearest pixel. Set `exact` to `true` to require the chosen dimensions to exactly match the given aspect ratio.
 
     // Consider only dimensions whose width:height ratio is exactly 16:9.
-    UFX.maximize(canvas, { aspects: [[16, 9]], exact: true })
+    canvas.width = 1600
+    canvas.height = 900
+    UFX.maximize(canvas, { exact: true })
+
+If you use this option you must specify aspect ratios as pairs of integers. If you specify a ratio as a single number the `exact` option will be ignored.
+
+    UFX.maximize(canvas, { aspect: 16/9, exact: true })  // No: exact is ignored.
+    UFX.maximize(canvas, { aspect: [16, 9], exact: true })  // Yes.
 
 ### `fillcolor` (default: `"black"`)
 
@@ -67,18 +85,51 @@ The color that gets filled in around the canvas, if it doesn't fill the entire w
 
 ### `mustfullscreen` (default: `false`)
 
-By default, if the fullscreen request fails, then `UFX.maximize` will fall back to filling the window instead. If you set the option `mustfullscreen` to `true`, then instead `UFX.maximize.stop()` will be called on a failure to fullscreen.
+By default, if the fullscreen request fails, or the user manually exits fullscreen mode, then `UFX.maximize` will fall back to filling the window instead. If you set the option `mustfullscreen` to `true`, then instead `UFX.maximize.stop()` will be called on a failure to fullscreen.
 
 ### `preventscroll` (default: `true`)
 
-Prevent scrolling the webpage via touch events while the canvas is resized.
+Prevent scrolling the webpage via touch events while the canvas is maximized.
 
 ## Other methods
 
 ### `UFX.maximize.setoptions`
 
+An alternative way to set options. Takes one argument, equivalent to the second argument to `UFX.maximize`. If you've already called `UFX.maximize` on a canvas, then this is equivalent to calling it again on the same element. These two methods are equivalent:
+
+    // Method 1
+    UFX.maximize(canvas, args1)
+    ...
+    UFX.maximize(canvas, args2)
+
+    // Method 2
+    UFX.maximize(canvas, args1)
+    ...
+    UFX.setoptions(args2)
+
+You can also call `UFX.maximize.setoptions` before calling `UFX.maximize`, to set the options before you have the canvas element. Nothing will actually happen until you call `UFX.maximize`.
+
 ### `UFX.maximize.resetoptions`
+
+Reset all options to their default values.
+
+    UFX.maximize.resetoptions()
+
+You can optionally pass in arguments if you don't want them set to the defaults.
+
+    // Reset all options to their default values, except set `fullscreen` to `true`.
+    UFX.maximize.resetoptions({ fullscreen: true })
 
 ### `UFX.maximize.isfullscreen`
 
+Returns a boolean, indicating whether the canvas is actually fullscreened.
+
+    if (UFX.maximize.isfullscreen()) { ...
+
 ### `UFX.maximize.stop`
+
+Restore the canvas to its state from before `UFX.maximize` was called.
+
+    UFX.maximize.stop()
+
+`UFX.maximize.stop` will restore the canvas's CSS styles and dimensions from before the call to `UFX.maximize` was made.
