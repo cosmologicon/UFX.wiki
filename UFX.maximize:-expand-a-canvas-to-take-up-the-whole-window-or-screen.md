@@ -132,6 +132,22 @@ Returns a boolean, indicating whether the canvas is actually fullscreened.
 
     if (UFX.maximize.isfullscreen()) { ...
 
+### `UFX.maximize.size`
+
+An object containing the following fields:
+
+* `UFX.maximize.size.L`: 2-element Array of the canvas logical size, equal to `[canvas.width, canvas.height]`.
+* `UFX.maximize.size.D`: 2-element Array of the canvas display size, given by `canvas.style.width` and `canvas.style.height`.
+* `UFX.maximize.size.A`: the aspect ratio chosen. This will either be a single value, or a 2-element Array. If `free` is `true`, then this has the special value -1. If the aspect ratio is given as 0, or no aspect ratio is given, then this will be the canvas's original size.
+
+### `UFX.maximize.scale`
+
+An object containing scale factors between the canvas logical size (`L`), display size (`D`), and aspect ratio (`A`). Each is a 2-element Array with x ratios and y ratios. For example, if `UFX.maximize.size.L` is [333, 444], and `UFX.maximize.size.D` is [555, 666], then `UFX.maximize.scale.LD` is [333/555, 444/666].
+
+If `UFX.maximize.size.A` is a single value, then the corresponding fields (e.g. `UFX.maximize.scale.LA`) is `null`.
+
+Typically the two elements of each Array are close but not exactly equal to each other (unless `exact` is set to `true`). However if `resize` is `false` then they can be very different.
+
 ### `UFX.maximize.stop`
 
 Restore the canvas to its state from before `UFX.maximize` was called.
