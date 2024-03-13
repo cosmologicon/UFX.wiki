@@ -36,7 +36,9 @@ Even if it's allowed, the browser typically allows the user to leave fullscreen 
 
 ### `stretch` (default: `true`)
 
-The logical size of the canvas for drawing contexts (specified by `canvas.width` and `canvas.height`) is different from the actual displayed size of the canvas on the screen (specified by `canvas.style.width` and `canvas.style.height`). If `stretch` is `true`, then these will be the same. If `stretch` is set to `false`, the logical size of the canvas will not be changed, only the displayed size.
+Whether to change the logical size of the canvas.
+
+The logical size of the canvas for drawing contexts (specified by `canvas.width` and `canvas.height`) is different from the actual displayed size of the canvas on the screen (specified by `canvas.style.width` and `canvas.style.height`). If `stretch` is `true`, then these will be the same. If `stretch` is set to `false`, the logical size of the canvas will remain its original size (i.e. `canvas.width` and `canvas.height` will not change), while the displayed size will be chosen based on the other arguments. The logical size and display size may have different aspect ratios, depending on the arguments.
 
 ### `resize` (default: `true`)
 
