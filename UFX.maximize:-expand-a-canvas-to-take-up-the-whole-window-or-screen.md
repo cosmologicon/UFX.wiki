@@ -34,15 +34,19 @@ Web browsers place restrictions on when an element may be fullscreened. Generall
 
 Even if it's allowed, the browser typically allows the user to leave fullscreen mode. So setting this does not guarantee that the canvas actually remains fullscreened. See `UFX.maximize.isfullscreen` to test whether the canvas is actually fullscreened. See `mustfullscreen` for how failures to fullscreen are handled.
 
-### `stretch` (default: `true`)
+### `resize` (default: `true`)
 
 Whether to change the logical size of the canvas.
 
-The logical size of the canvas for drawing contexts (specified by `canvas.width` and `canvas.height`) is different from the actual displayed size of the canvas on the screen (specified by `canvas.style.width` and `canvas.style.height`). If `stretch` is `true`, then these will be the same. If `stretch` is set to `false`, the logical size of the canvas will remain its original size (i.e. `canvas.width` and `canvas.height` will not change), while the displayed size will be chosen based on the other arguments. The logical size and display size may have different aspect ratios, depending on the arguments.
+The logical size of the canvas for drawing contexts (specified by `canvas.width` and `canvas.height`) is different from the actual displayed size of the canvas on the screen (specified by `canvas.style.width` and `canvas.style.height`). If `resize` is `true`, then these will be the same. If `resize` is set to `false`, the logical size of the canvas will remain its original size (i.e. `canvas.width` and `canvas.height` will not change), while the displayed size will be chosen based on the other arguments. The logical size and display size may have different aspect ratios, depending on the arguments.
 
-### `resize` (default: `true`)
+Known issue: in fullscreen mode, `resize = false` along with `stretch = true` does not behave as expected.
 
-If `resize` is `false`, then the canvas is not resized. Its logical size and display size both remain the same. It's just centered in the window (or screen), and the rest of the window (or screen) is filled with black.
+### `stretch` (default: `true`)
+
+Whether to change the display size of the canvas.
+
+If both `resize` and `stretch` are `false`, then the canvas is not resized at all. Its logical size and display size both remain the same. It's just centered in the window (or screen), and the rest of the window (or screen) is filled with black. This argument is ignored if `resize` is `true`.
 
 ### `aspects` (default: `[0]`)
 
