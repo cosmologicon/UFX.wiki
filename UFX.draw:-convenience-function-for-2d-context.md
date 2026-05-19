@@ -109,6 +109,26 @@ Because text often needs to have spaces, for `text` arguments, tildes (`~`) will
 
 `UFX.draw` does not provide a way to draw text with tildes. Just use `context.fillText` or the equivalent.
 
+### Line styles
+
+| token | args | equivalent method call |
+|:----------|:---------|:---------------------------|
+| `lw` or `linewidth` | 1 | `lineWidth = w` |
+| `lc` or `linecap` | 1 | `lineCap = s` |
+| `lj` or `linejoin` | 1 | `lineJoin = s` |
+| `miterlimit` | 1 | `miterLimit = x` |
+| `linedash` | 1 | see below |
+| `linedashoffset` | 1 | `lineDashOffset = x` |
+
+The `linedash` token takes a single string argument which is parsed as a comma-separated sequence of numbers and passed as an Array to `setLineDash`. The following are equivalent:
+
+    UFX.draw(context, "linedash 1,2,3")
+    context.setLineDash([1, 2, 3])
+
+You cannot pass an Array directly. This will fail:
+
+    UFX.draw(context, "linedash", [1,2,3])  // Incorrect
+
 ### Path tokens
 
 | token | args | equivalent method call |
@@ -131,8 +151,6 @@ Because text often needs to have spaces, for `text` arguments, tildes (`~`) will
 |:----------|:---------|:---------------------------|
 | `fs` or `fillstyle` | 1 | `fillStyle = s` |
 | `ss` or `strokestyle` | 1 | `strokeStyle = s` |
-| `lw` or `linewidth` | 1 | `lineWidth = w` |
-| `lc` or `linecap` | 1 | `lineCap = s` |
 | `al` or `alpha` or `globalalpha` | 1 | `globalAlpha = a` |
 | `shb` or `shadowblur` | 1 | `shadowBlur = s` |
 | `shc` or `shadowcolor` | 1 | `shadowColor = s` |
