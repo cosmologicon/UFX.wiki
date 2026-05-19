@@ -86,6 +86,29 @@ Most common tokens have two forms: the full method name, or a 1- or 2-letter sho
 | `c0` or `clearall` | 0 | `clearRect(0, 0, canvas.width, canvas.height)` |
 | `f0` or `fillall` | 0 | `fillRect(0, 0, canvas.width, canvas.height)` |
 
+### Drawing text
+
+| token | args | equivalent method call |
+|:----------|:---------|:---------------------------|
+| `ft` or `filltext` | 3 | `fillText(text, x, y)` |
+| `ft0` or `filltext0` | 1 | `fillText(text, 0, 0)` |
+| `st` or `stroketext` | 3 | `strokeText(text, x, y)` |
+| `st0` or `stroketext0` | 1 | `strokeText(text, 0, 0)` |
+| `fst` or `fillstroketext` | 3 | `fillText(text, x, y)`<br>`strokeText(text, x, y)` |
+| `fst0` or `fillstroketext0` | 1 | `fillText(text, 0, 0)`<br>`strokeText(text, 0, 0)` |
+| `sft` or `strokefilltext` | 3 | `strokeText(text, x, y)`<br>`fillText(text, x, y)` |
+| `sft0` or `strokefilltext0` | 1 | `strokeText(text, 0, 0)`<br>`fillText(text, 0, 0)` |
+
+Note that you **cannot** put spaces in token arguments. Not even if you put them in quotes. So for instance, the following will fail:
+
+    UFX.draw(context, "ft 'Hello World!' 200 100")
+
+Because text often needs to have spaces, for `text` arguments, tildes (`~`) will be replaced with spaces before applying:
+
+    UFX.draw(context, "ft Hello~world! 200 100")  // equivalent to context.fillText("Hello world!", 200, 100)
+
+`UFX.draw` does not provide a way to draw text with tildes. Just use `context.fillText` or the equivalent.
+
 ### Path tokens
 
 | token | args | equivalent method call |
