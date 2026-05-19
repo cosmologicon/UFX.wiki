@@ -72,7 +72,19 @@ Since `UFX.draw` calls are translated directly into context methods, you can mix
 
 ## `UFX.draw` token list
 
-Most common tokens have two forms: the full method name, or a 1- or 2-letter short form. All tokens are case-insensitive.
+Most common tokens have two forms: the full method name, or a 1- or 2-letter short form. All tokens are case-insensitive. Refer to [the API reference](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D#reference) for more information on these methods.
+
+### Drawing rectangles
+
+| token | args | equivalent method call |
+|:----------|:---------|:---------------------------|
+| `cr` or `clearrect` | 4 | `clearRect(x, y, w, h)` |
+| `fr` or `fillrect` | 4 | `fillRect(x, y, w, h)` |
+| `sr` or `strokerect` | 4 | `strokeRect(x, y, w, h)` |
+| `fsr` or `fillstrokerect` | 4 | `fillRect(x, y, w, h)`<br>`strokeRect(x, y, w, h)` |
+| `sfr` or `strokefillrect` | 4 | `strokeRect(x, y, w, h)`<br>`fillRect(x, y, w, h)` |
+| `c0` or `clearall` | 0 | `clearRect(0, 0, canvas.width, canvas.height)` |
+| `f0` or `fillall` | 0 | `fillRect(0, 0, canvas.width, canvas.height)` |
 
 ### Path tokens
 
@@ -112,12 +124,8 @@ Most common tokens have two forms: the full method name, or a 1- or 2-letter sho
 |:----------|:---------|:---------------------------|
 | `f` or `fill` | 0 | `fill()` |
 | `s` or `stroke` | 0 | `stroke()` |
-| `fr` or `fillrect` | 4 | `fillRect(x, y, w, h)` |
-| `sr` or `strokerect` | 4 | `strokeRect(x, y, w, h)` |
 | `cr` or `clearrect` | 4 | `clearRect(x, y, w, h)` |
 | `clip` | 0 | `clip()` |
-| `f0` or `fillall` | 0 | `fillRect(0, 0, canvas.width, canvas.height)` |
-| `c0` or `clearall` | 0 | `clearRect(0, 0, canvas.width, canvas.height)` |
 | `drawimage` | 3 | `drawImage(img, x, y)` |
 | `drawimage0` | 1 | `drawImage(img, 0, 0)` |
 
