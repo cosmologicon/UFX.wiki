@@ -70,9 +70,13 @@ Since `UFX.draw` calls are translated directly into context methods, you can mix
     context.fill()
     UFX.draw("s")
 
-## `UFX.draw` token list
+## `UFX.draw` token overview
 
-Most common tokens have two forms: the full method name, or a 1- or 2-letter short form. All tokens are case-insensitive. Refer to [the API reference](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D#reference) for more information on these methods.
+Most common tokens have two forms: the full method name, or a 1- or 2-letter short form. All tokens are case-insensitive.
+
+## `UFX.draw` token reference
+
+Refer to [the API reference](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D#reference) for more information on these methods.
 
 ### Drawing rectangles
 
@@ -85,6 +89,8 @@ Most common tokens have two forms: the full method name, or a 1- or 2-letter sho
 | `sfr` or `strokefillrect` | 4 | `strokeRect(x, y, w, h)`<br>`fillRect(x, y, w, h)` |
 | `c0` or `clearall` | 0 | `clearRect(0, 0, canvas.width, canvas.height)` |
 | `f0` or `fillall` | 0 | `fillRect(0, 0, canvas.width, canvas.height)` |
+
+Note that `clearall` and `fillall` may not work as intended if the state has any transformations. Consider `reset` in that case.
 
 ### Drawing text
 
@@ -99,7 +105,7 @@ Most common tokens have two forms: the full method name, or a 1- or 2-letter sho
 | `sft` or `strokefilltext` | 3 | `strokeText(text, x, y)`<br>`fillText(text, x, y)` |
 | `sft0` or `strokefilltext0` | 1 | `strokeText(text, 0, 0)`<br>`fillText(text, 0, 0)` |
 
-Note that you **cannot** put spaces in token arguments. Not even if you put them in quotes. So for instance, the following will fail:
+Note that you **cannot** put spaces in token arguments, even inside quotes. So for instance, the following will fail:
 
     UFX.draw(context, "ft 'Hello World!' 200 100")
 
@@ -129,29 +135,34 @@ You cannot pass an Array directly. This will fail:
 
     UFX.draw(context, "linedash", [1,2,3])  // Incorrect
 
-### Path tokens
+### Text styles
 
 | token | args | equivalent method call |
 |:----------|:---------|:---------------------------|
-| `beginpath` or `b` or `(` | 0 | `beginPath()` |
-| `closepath` or `)` | 0 | `closePath()` |
-| `moveto` or `m` | 2 | `moveTo(x, y)` |
-| `lineto` or `l` | 2 | `lineTo(x, y)` |
-| `quadraticcurveto` or `q` | 4 | `quadraticCurveTo(x0, y0, x1, y1)` |
-| `beziercuverto` or `c` | 6 | `bezierCurveTo(x0, y0, x1, y1, x2, y2)` |
-| `arc` or `a` | 5 | `arc(x, y, r, A0, A1, true)` |
-| `antiarc` or `aa` | 5 | `arc(x, y, r, A0, A1, false)` |
-| `arcto` | 5 | `arcTo(x1, y1, x2, y2, r)` |
-| `o` or `circle` | 3 | `arc(x, y, r, 0, 2*Math.PI)` |
-| `rr` or `roundedrect` | 5 | args are: `x`, `y`, `w`, `h`, `r` |
+| `font` | 1 | `font = f` |
+| `ta` or `textalign` | 1 | `textAlign = s` |
+| `tb` or `textbaseline` | 1 | `textBaseline = s` |
+| `tab` or `textalignbaseline` | 2 | `textAlign = a`<br>`textBaseline = b` |
+| `direction` | 1 | `direction = s` |
+| `letterspacing` | 1 | `letterSpacing = s` |
+| `fontkerning` | 1 | `fontKerning = s` |
+| `fontstretch` | 1 | `fontStretch = s` |
+| `fontvariantcaps` | 1 | `fontVariantCaps = s` |
+| `textrendering` | 1 | `textRendering = s` |
+| `wordspacing` | 1 | `wordSpacing = s` |
+| `lang` | 1 | `lang = s` |
 
-### Styling tokens
+### Fill and stroke styles
 
 | token | args | equivalent method call |
 |:----------|:---------|:---------------------------|
 | `fs` or `fillstyle` | 1 | `fillStyle = s` |
 | `ss` or `strokestyle` | 1 | `strokeStyle = s` |
-| `al` or `alpha` or `globalalpha` | 1 | `globalAlpha = a` |
+
+### Shadows
+
+| token | args | equivalent method call |
+|:----------|:---------|:---------------------------|
 | `shb` or `shadowblur` | 1 | `shadowBlur = s` |
 | `shc` or `shadowcolor` | 1 | `shadowColor = s` |
 | `shx` or `shadowx` or `shadowoffsetx` | 1 | `shadowOffsetX = x` |
@@ -159,66 +170,90 @@ You cannot pass an Array directly. This will fail:
 | `shxy` or `shadowxy` or `shadowoffsetxy` | 2 | `shadowOffsetX = x`<br>`shadowOffsetY = y` |
 | `sh` or `shadow` | 4 | `shadowColor = c`<br>`shadowOffsetX = x`<br>`shadowOffsetY = y`<br>`shadowBlur = b` |
 
-### Action tokens
+### Paths
+
+| token | args | equivalent method call |
+|:----------|:---------|:---------------------------|
+| `beginpath` or `b` or `(` | 0 | `beginPath()` |
+| `closepath` or `)` | 0 | `closePath()` |
+| `moveto` or `m` | 2 | `moveTo(x, y)` |
+| `lineto` or `l` | 2 | `lineTo(x, y)` |
+| `beziercuverto` or `c` | 6 | `bezierCurveTo(x0, y0, x1, y1, x2, y2)` |
+| `quadraticcurveto` or `q` | 4 | `quadraticCurveTo(x0, y0, x1, y1)` |
+| `arc` or `a` | 5 | `arc(x, y, r, A0, A1, true)` |
+| `antiarc` or `aa` | 5 | `arc(x, y, r, A0, A1, false)` |
+| `arcto` | 5 | `arcTo(x1, y1, x2, y2, r)` |
+| `o` or `circle` | 3 | `arc(x, y, r, 0, 2*Math.PI)` |
+| `ellipse` | 7 | `ellipse(x, y, rx, ry, rot, A0, A1)` |
+| `aellipse` or `antiellipse` | 7 | `ellipse(x, y, rx, ry, rot, A0, A1, true)` |
+| `rect` | 4 | `rect(x, y, w, h)` |
+| `roundrect` | 5 | `roundRect(x, y, w, h, r)` |
+
+[The `roundRect` method](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/roundRect) allows for more complicated forms of the radius arg. These are not supported by UFX.draw.
+
+### Drawing paths
 
 | token | args | equivalent method call |
 |:----------|:---------|:---------------------------|
 | `f` or `fill` | 0 | `fill()` |
 | `s` or `stroke` | 0 | `stroke()` |
-| `cr` or `clearrect` | 4 | `clearRect(x, y, w, h)` |
 | `clip` | 0 | `clip()` |
-| `drawimage` | 3 | `drawImage(img, x, y)` |
-| `drawimage0` | 1 | `drawImage(img, 0, 0)` |
 
-The `img` argument to `drawimage` or `drawimage0` is a CanvasImageSource object.
-
-The `fillall` and `clearall` tokens are meant to be shorthand for filling and clearing the entire canvas, but note that this won't necessarily cover the entire canvas if there's currently a transformation in place.
-
-### Text rendering tokens
+### Transformations
 
 | token | args | equivalent method call |
 |:----------|:---------|:---------------------------|
-| `font` | 1 | `font = f` |
-| `textalign` | 1 | `textAlign = s` |
-| `textbaseline` | 1 | `textBaseline = s` |
-| `tab` | 2 | `textAlign = a`<br>`textBaseline = b` |
-| `ft` or `filltext` | 3 | `fillText(text, x, y)` |
-| `ft0` or `filltext0` | 1 | `fillText(text, 0, 0)` |
-| `st` or `stroketext` | 3 | `strokeText(text, x, y)` |
-| `st0` or `stroketext0` | 1 | `strokeText(text, 0, 0)` |
-| `fst` or `fillstroketext` | 3 | `fillText(text, x, y)`<br>`strokeText(text, x, y)` |
-| `fst0` or `fillstroketext0` | 1 | `fillText(text, 0, 0)`<br>`strokeText(text, 0, 0)` |
-| `sft` or `strokefilltext` | 3 | `strokeText(text, x, y)`<br>`fillText(text, x, y)` |
-| `sft0` or `strokefilltext0` | 1 | `strokeText(text, 0, 0)`<br>`fillText(text, 0, 0)` |
+| `r` or `rotate` | 1 | `rotate(A)` |
+| `z` or `scale` | 2 | `scale(sx, sy)` |
+| `zx` or `xscale` | 1 | `scale(sx, 1)` |
+| `zy` or `yscale` | 1 | `scale(1, sy)` |
+| `z2` or `scale2` | 1 | `scale(s, s)` |
+| `hflip` | 0 | `scale(-1, 1)` |
+| `vflip` | 0 | `scale(1, -1)` |
+| `t` or `translate` | 2 | `translate(dx, dy)` |
+| `x` or `transform` | 6 | `transform(m11, m12, m21, m22, dx, dy)` |
+| `settransform` | 6 | `setTransform(m11, m12, m21, m22, dx, dy)` |
+| `xshear` | 1 | `transform(1, 0, m21, 1, 0, 0)` |
+| `yshear` | 1 | `transform(1, m12, 0, 1, 0, 0)` |
 
-Note that you **cannot** put spaces in token arguments. Not even if you put them in quotes. So for instance, the following will fail:
+### Compositing
 
-    UFX.draw(context, "font 'Contrail One'")
+| token | args | equivalent method call |
+|:----------|:---------|:---------------------------|
+| `al` or `alpha` or `globalalpha` | 1 | `globalAlpha = a` |
+| `gco` or `globalcompositeoperation` | 1 | `globalCompositeOperation = s` |
 
-Because fonts and text often need to have spaces, for these arguments, tildes (`~`) will be replaced with spaces before applying:
+### Drawing images
 
-    UFX.draw(context, "font 20px~'Contrail~One' ft Hello~world! 200 100")
+| token | args | equivalent method call |
+|:----------|:---------|:---------------------------|
+| `drawimage` | 3 | `drawImage(img, x, y)` |
+| `drawimage0` | 1 | `drawImage(img, 0, 0)` |
+| `drawsubimage` | 9 | `drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh)` |
 
-    // equivalent to:
-    context.font = "20px 'Contrail One'"
-    context.fillText("Hello world!", 200, 100)
+The `img` argument is a CanvasImageSource object.
 
-### Transformation tokens
+### Image smoothing
+
+| token | args | equivalent method call |
+|:----------|:---------|:---------------------------|
+| `enableimagesmoothing` | 0 | `imageSmoothingEnabled = true` |
+| `disableimagesmoothing` | 0 | `imageSmoothingEnabled = false` |
+| `imagesmoothingquality` | 1 | `imageSmoothingQuality = s` |
+
+### The canvas state
 
 | token | args | equivalent method call |
 |:----------|:---------|:---------------------------|
 | `[` or `save` | 0 | `save()` |
 | `]` or `restore` | 0 | `restore()` |
-| `t` or `translate` | 2 | `translate(dx, dy)` |
-| `r` or `rotate` | 1 | `rotate(A)` |
-| `z` or `scale` | 2 | `scale(sx, sy)` |
-| `zx` or `xscale` | 1 | `scale(sx, 1)` |
-| `zy` or `yscale` | 1 | `scale(1, sy)` |
-| `hflip` | 0 | `scale(-1, 1)` |
-| `vflip` | 0 | `scale(1, -1)` |
-| `x` or `transform` | 6 | `transform(m11, m12, m21, m22, dx, dy)` |
-| `xshear` | 1 | `transform(1, 0, m21, 1, 0, 0)` |
-| `yshear` | 1 | `transform(1, m12, 0, 1, 0, 0)` |
+| `reset` | 0 | `reset()` |
+
+### Filters
+
+| token | args | equivalent method call |
+|:----------|:---------|:---------------------------|
+| `filter` | 1 | `filter = s` |
 
 ## function `UFX.draw.text`: draw text
 
